@@ -9,10 +9,10 @@ logger = logging.getLogger(__name__)
 
 
 class Pod(models.V1Pod):
-    def __init__(self):
-        super().__init__()
-        self.created = False
-        self.deleted = False
+    # Test-only state. The kubernetes client models are pydantic models with
+    # extra="forbid" (kubernetes>=37), so these must be declared as fields.
+    created: bool = False
+    deleted: bool = False
 
     def create(self, release: str):
         if not self.deleted:
