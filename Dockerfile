@@ -1,5 +1,4 @@
-ARG PYTHON_IMAGE=python:3.12.16-alpine3.23
-FROM ${PYTHON_IMAGE}
+FROM python:3.12.16-alpine3.23
 LABEL maintainer="serve@scilifelab.se"
 
 # create non-root user
