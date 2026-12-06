@@ -1,8 +1,8 @@
-FROM python:3.12-alpine3.20
+FROM python:3.12.16-alpine3.23
 LABEL maintainer="serve@scilifelab.se"
 
 # create non-root user
-RUN addgroup -S serve && adduser -S -G serve serve
+RUN addgroup -S -g 101 serve && adduser -S -u 100 -G serve serve
 
 WORKDIR /app
 
@@ -10,9 +10,12 @@ COPY requirements.txt /app/requirements.txt
 
 # install runtime deps (unversioned to avoid Alpine repo rotation breakage)
 # hadolint ignore=DL3018
-RUN apk add --no-cache curl jq \
- && pip install --no-cache-dir --upgrade "pip~=25.2" \
- && pip install --no-cache-dir -r requirements.txt \
+RUN apk upgrade --no-cache \
+ && apk add --no-cache curl jq \
+ && python3 -m pip install --no-cache-dir -r requirements.txt \
+ && python3 -m pip check \
+ && python3 -m pip uninstall --yes pip \
+ && rm -rf /usr/local/lib/python3.12/ensurepip \
  && rm requirements.txt
 
 # copy source with correct ownership, owned by non-root user
@@ -20,7 +23,7 @@ COPY --chown=serve:serve serve_event_listener/ /app/serve_event_listener/
 
 ENV PYTHONPATH=/app
 
-USER serve
+USER 100:101
 
 # run the package module so imports resolve properly
 ENTRYPOINT ["python3", "-m", "serve_event_listener.main"]

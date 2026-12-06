@@ -111,10 +111,14 @@ python3 -m serve_event_listener.main --mode probetest --probe-url <url-to-probe>
 ## Docker Container Setup
 
 ### Build the Docker Image
+
+The image uses Python 3.12 on Alpine 3.23 and the Kubernetes 37.0.3 client for Kubernetes 1.37.
+Update the base image and dependency pins, rebuild with `--pull`, then rescan before publishing.
+
 Build the Docker container image using the following command. Replace `<image name>` and `<image tag>` with your desired values.
 
 ```bash
-docker build -t <image name>:<image tag> .
+docker build --pull -t <image name>:<image tag> .
 ```
 
 ### Running the Docker Container
